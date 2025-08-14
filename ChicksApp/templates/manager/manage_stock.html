@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manager | Stock</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>Chick Stock</h3>
+      <div class="btn-group">
+        <a href="{% url 'add_stock' %}" class="btn btn-primary btn-sm">Add Stock</a>
+        <a href="{% url 'manager_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead>
+            <tr>
+              <th>Batch</th>
+              <th>Type</th>
+              <th>Breed</th>
+              <th>Age (days)</th>
+              <th>Quantity</th>
+              <th>Added</th>
+              <th>Registered By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in stocks %}
+              <tr>
+                <td>{{ s.batch_name }}</td>
+                <td>{{ s.chick_type }}</td>
+                <td>{{ s.chick_breed }}</td>
+                <td>{{ s.chicks_age }}</td>
+                <td>{{ s.quantity }}</td>
+                <td>{{ s.date_added }}</td>
+                <td>{% if s.registered_by %}{{ s.registered_by.username }}{% else %}-{% endif %}</td>
+                <td>
+                  <a href="{% url 'edit_stock' s.price %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form action="{% url 'delete_stock' s.price %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this stock?');">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-center text-muted">No stock records.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
