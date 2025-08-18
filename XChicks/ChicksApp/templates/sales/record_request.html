@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Sales | Record Request{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Record Farmer Request</h3>
+    <a href="{% url 'sales_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card p-4 form-section">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Chick Type</label>
+          <select name="chick_type" class="form-select" required>
+            <option value="" disabled {% if not form_values.chick_type %}selected{% endif %}>Choose...</option>
+            <option value="Broiler" {% if form_values.chick_type == 'Broiler' %}selected{% endif %}>Broiler</option>
+            <option value="Layer" {% if form_values.chick_type == 'Layer' %}selected{% endif %}>Layer</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Chick Breed</label>
+          <select name="chick_breed" class="form-select" required>
+            <option value="" disabled {% if not form_values.chick_breed %}selected{% endif %}>Choose...</option>
+            <option value="Local" {% if form_values.chick_breed == 'Local' %}selected{% endif %}>Local</option>
+            <option value="Exotic" {% if form_values.chick_breed == 'Exotic' %}selected{% endif %}>Exotic</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Farmer Type</label>
+          <select name="farmer_type" class="form-select" required>
+            <option value="" disabled {% if not form_values.farmer_type %}selected{% endif %}>Choose...</option>
+            <option value="Starter" {% if form_values.farmer_type == 'Starter' %}selected{% endif %}>Starter</option>
+            <option value="Returning" {% if form_values.farmer_type == 'Returning' %}selected{% endif %}>Returning</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Quantity</label>
+          <input type="number" name="quantity" class="form-control" min="1" placeholder="Starter: 100; Returning: up to 500" value="{{ form_values.quantity|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Chicks Age (days)</label>
+          <input type="number" name="chicks_period" class="form-control" min="0" value="{{ form_values.chicks_period|default:'0' }}" placeholder="Age in days (0 if day-old)" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Feeds Needed?</label>
+          <select name="feeds_needed" class="form-select" required>
+            <option value="No" {% if form_values.feeds_needed != 'Yes' %}selected{% endif %}>No</option>
+            <option value="Yes" {% if form_values.feeds_needed == 'Yes' %}selected{% endif %}>Yes</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Feeds Quantity (bags)</label>
+          <input type="number" name="feeds_quantity" class="form-control" min="0" max="2" value="{{ form_values.feeds_quantity|default:'0' }}" placeholder="0-2 (0 if none)">
+          <div class="form-text">Max 2 bags. Payable after 2 months.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Delivery Status</label>
+          <select name="delivered" class="form-select" required>
+            <option value="No" {% if form_values.delivered != 'Yes' %}selected{% endif %}>Pending</option>
+            <option value="Yes" {% if form_values.delivered == 'Yes' %}selected{% endif %}>Delivered</option>
+          </select>
+        </div>
+      </div>
+      <div class="d-grid mt-3">
+        <button type="submit" class="btn btn-primary">Record Request</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

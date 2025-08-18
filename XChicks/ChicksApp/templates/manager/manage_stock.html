@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Stock Management{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Stock Management</h3>
+    <div class="btn-group">
+      <a href="{% url 'add_stock' %}" class="btn btn-primary btn-sm">Add New Stock</a>
+      <a href="{% url 'manager_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+    </div>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card text-bg-info">
+        <div class="card-body">
+          <div class="text-uppercase small">Total Stock</div>
+          <div class="display-6">{{ stock_stats.total_quantity|default:0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-bg-warning">
+        <div class="card-body">
+          <div class="text-uppercase small">Broiler Batches</div>
+          <div class="display-6">{{ stock_stats.broiler_count|default:0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-bg-success">
+        <div class="card-body">
+          <div class="text-uppercase small">Layer Batches</div>
+          <div class="display-6">{{ stock_stats.layer_count|default:0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-bg-dark">
+        <div class="card-body">
+          <div class="text-uppercase small">Total Batches</div>
+          <div class="display-6">{{ total_batches|default:0 }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>Current Stock</span>
+      <div class="btn-group btn-group-sm">
+        <input type="text" class="form-control form-control-sm" placeholder="Search batches..." id="searchInput">
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-striped mb-0" id="stockTable">
+        <thead>
+          <tr>
+            <th>Batch Name</th>
+            <th>Type</th>
+            <th>Breed</th>
+            <th>Quantity</th>
+            <th>Age (days)</th>
+            <th>Price (UGX)</th>
+            <th>Date Added</th>
+            <th>Registered By</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stock in stock_items %}
+            <tr>
+              <td><strong>{{ stock.batch_name }}</strong></td>
+              <td>
+                <span class="badge {% if stock.chick_type == 'Broiler' %}bg-warning{% else %}bg-success{% endif %}">
+                  {{ stock.chick_type }}
+                </span>
+              </td>
+              <td>{{ stock.chick_breed }}</td>
+              <td>{{ stock.quantity }}</td>
+              <td>{{ stock.chicks_age }}</td>
+              <td>{{ stock.price|floatformat:0 }}</td>
+              <td>{{ stock.date_added|date:'Y-m-d' }}</td>
+              <td>{% if stock.registered_by %}{{ stock.registered_by.username }}{% else %}-{% endif %}</td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <a href="{% url 'edit_stock' stock.price %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                  <a href="{% url 'delete_stock' stock.price %}" class="btn btn-outline-danger btn-sm" 
+                     onclick="return confirm('Are you sure you want to delete this stock batch?')">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9" class="text-center text-muted">No stock items found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Simple search functionality
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+      const searchTerm = this.value.toLowerCase();
+      const tableRows = document.querySelectorAll('#stockTable tbody tr');
+      
+      tableRows.forEach(row => {
+        const batchName = row.cells[0].textContent.toLowerCase();
+        const type = row.cells[1].textContent.toLowerCase();
+        const breed = row.cells[2].textContent.toLowerCase();
+        
+        if (batchName.includes(searchTerm) || type.includes(searchTerm) || breed.includes(searchTerm)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    });
+  </script>
+{% endblock %}

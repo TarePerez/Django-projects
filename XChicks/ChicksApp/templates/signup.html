@@ -1,32 +1,88 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="X-UA-Compatible" content="ie=edge">
-<meta name="Description" content="Enter your description here"/>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.0/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-<link rel="stylesheet" href="assets/css/style.css">
-<title>signup</title>
-</head>
-<body>
-    {% block content %}
-      
-        <form method="post">
+{% extends 'auth_base.html' %}
 
+{% block title %}ChickHub | Create account{% endblock %}
 
+{% block extra_head %}
+<style>
+  .helptext { display: block; font-size: 0.8rem; color: #6c757d; }
+  ul.errorlist { color: #dc3545; margin: 0 0 0.25rem 0; padding-left: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="text-center mb-4">
+      <h1 class="brand">Young<span style="color: #fca311;">4chicks</span></h1>
+      <p class="text-muted mb-0">Create an account</p>
+    </div>
+
+    {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+        <div class="card p-4">
+          <form method="post" novalidate>
             {% csrf_token %}
+            {{ form_data.non_field_errors }}
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" >Username</label>
               
-            {{ form_data.as_table }}
+                {{ form_data.username }}
+                {{ form_data.username.errors }}
+                <div class="helptext">Use letters, digits and @/./+/-/_ only.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email</label>
+                {{ form_data.email }}
+                {{ form_data.email.errors }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                {{ form_data.phone }}
+                {{ form_data.phone.errors }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Title (optional)</label>
+                {{ form_data.title }}
+                {{ form_data.title.errors }}
+              </div>
+              <div class="col-12">
+                <label class="form-label">User Type</label>
+                {{ form_data.user_type }}
+                {{ form_data.user_type.errors }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Password</label>
+                {{ form_data.password1 }}
+                {{ form_data.password1.errors }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Confirm Password</label>
+                {{ form_data.password2 }}
+                {{ form_data.password2.errors }}
+              </div>
+            </div>
 
-            <button type="submit">Submit</button>
-        </form>
-        {% endblock %}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.9.2/umd/popper.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.0/js/bootstrap.min.js"></script>
+            <div class="d-grid gap-2 mt-4">
+              <button type="submit" class="btn btn-primary">Create account</button>
+            </div>
+          </form>
 
-    
+          <div class="text-center mt-3">
+            <small class="text-muted">Already have an account? <a href="{% url 'login' %}">Login</a></small>
+          </div>
+        </div>
 
-</body>
-</html>
+    <p class="text-center text-muted mt-4 mb-0">
+      <small>© 2025 Taremwa Perez. All right reserved</small>
+    </p>
+  </div>
+</div>
+{% endblock %}

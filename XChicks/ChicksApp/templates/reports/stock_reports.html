@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Young4Chicks - Stock Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Header -->
+    <section class="p-4 bg-primary text-center text-white mb-4">
+        <div class="container">
+            <h2>Stock Reports</h2>
+            <p class="lead">Inventory analysis and stock management insights</p>
+            <a href="{% url 'reports_dashboard' %}" class="btn btn-light">Back to Reports</a>
+        </div>
+    </section>
+
+    <div class="row">
+        <!-- Stock by Type -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Stock by Chick Type</h5>
+                </div>
+                <div class="card-body">
+                    {% if stock_by_type %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Chick Type</th>
+                                        <th>Total Quantity</th>
+                                        <th>Batches</th>
+                                        <th>Avg Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for type_data in stock_by_type %}
+                                    <tr>
+                                        <td>
+                                            {% if type_data.chick_type == 'Broiler' %}
+                                                <i class="bi bi-egg text-warning"></i>
+                                            {% else %}
+                                                <i class="bi bi-egg-fried text-info"></i>
+                                            {% endif %}
+                                            {{ type_data.chick_type }}
+                                        </td>
+                                        <td class="fw-bold">{{ type_data.total_quantity }}</td>
+                                        <td>{{ type_data.batch_count }}</td>
+                                        <td>${{ type_data.avg_price|floatformat:2 }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No stock data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock by Breed -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Stock by Breed</h5>
+                </div>
+                <div class="card-body">
+                    {% if stock_by_breed %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Breed</th>
+                                        <th>Total Quantity</th>
+                                        <th>Batches</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for breed_data in stock_by_breed %}
+                                    <tr>
+                                        <td>{{ breed_data.chick_breed }}</td>
+                                        <td class="fw-bold">{{ breed_data.total_quantity }}</td>
+                                        <td>{{ breed_data.batch_count }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No stock data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Alerts -->
+    {% if low_stock %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Low Stock Alerts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Batch Name</th>
+                                    <th>Type</th>
+                                    <th>Breed</th>
+                                    <th>Quantity</th>
+                                    <th>Age (weeks)</th>
+                                    <th>Date Added</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stock in low_stock %}
+                                <tr>
+                                    <td>{{ stock.batch_name }}</td>
+                                    <td>{{ stock.chick_type }}</td>
+                                    <td>{{ stock.chick_breed }}</td>
+                                    <td class="text-warning fw-bold">{{ stock.quantity }}</td>
+                                    <td>{{ stock.chicks_age }}</td>
+                                    <td>{{ stock.date_added }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Stock Additions -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Recent Stock Additions</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_stock %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Batch Name</th>
+                                        <th>Type</th>
+                                        <th>Breed</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                        <th>Date Added</th>
+                                        <th>Registered By</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for stock in recent_stock %}
+                                    <tr>
+                                        <td>{{ stock.batch_name }}</td>
+                                        <td>{{ stock.chick_type }}</td>
+                                        <td>{{ stock.chick_breed }}</td>
+                                        <td>{{ stock.quantity }}</td>
+                                        <td>${{ stock.price }}</td>
+                                        <td>{{ stock.date_added }}</td>
+                                        <td>{{ stock.registered_by.username|default:"N/A" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No recent stock data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

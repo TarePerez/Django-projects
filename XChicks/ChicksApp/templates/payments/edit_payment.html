@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ChickHub - Edit Payment{% endblock %}
+
+{% block page_title %}Edit Payment{% endblock %}
+{% block page_subtitle %}Update payment transaction details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card-custom">
+            <div class="card-header-custom">
+                <h3>Edit Payment</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="payer_name" class="form-label">Payer Name</label>
+                        <input type="text" class="form-control form-control-custom" id="payer_name" name="payer_name" value="{{ payment.payer_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount</label>
+                        <input type="number" step="0.01" class="form-control form-control-custom" id="amount" name="amount" value="{{ payment.amount }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="payment_date" class="form-label">Payment Date</label>
+                        <input type="date" class="form-control form-control-custom" id="payment_date" name="payment_date" value="{{ payment.payment_date|date:'Y-m-d' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="payment_method" class="form-label">Payment Method</label>
+                        <select class="form-control form-control-custom" id="payment_method" name="payment_method" required>
+                            <option value="Cash" {% if payment.payment_method == 'Cash' %}selected{% endif %}>Cash</option>
+                            <option value="Mobile Money" {% if payment.payment_method == 'Mobile Money' %}selected{% endif %}>Mobile Money</option>
+                            <option value="Bank Transfer" {% if payment.payment_method == 'Bank Transfer' %}selected{% endif %}>Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary-custom">Update Payment</button>
+                        <a href="{% url 'payment_list' %}" class="btn btn-outline-custom">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

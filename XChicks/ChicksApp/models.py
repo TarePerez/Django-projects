@@ -2,26 +2,28 @@ from django.db import models
 from django.conf import settings # For ForeignKey to user
 #Extending the super User class for us to create our own users.
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.utils import timezone
 
 # Create your models here.
 class Userprofile(AbstractUser):
    is_salesagent = models.BooleanField(default=False)
    is_manager = models.BooleanField(default=False)
+   is_customer = models.BooleanField(default=False)
    phone = models.CharField(max_length=50, unique=True)
-   title = models.CharField(max_length=30)
+   title = models.CharField(max_length=30, blank=True, null=True)
 
    def __str__(self):
        return str(self.username)
 
-# Customizing the database table name
-class Meta:
-# We are creating a table name called farmer users
-        # Human-readable singular name
-        db_table = "farmer_users"
-        # Human-readable plural name
-        verbose_name = "User"
-        # Human-readable plural name
-        verbose_name_plural = "Users"
+   # Customizing the database table name
+   class Meta:
+       # We are creating a table name called farmer users
+       db_table = "farmer_users"
+       # Human-readable singular name
+       verbose_name = "User"
+       # Human-readable plural name
+       verbose_name_plural = "Users"
 
 class Stock(models.Model):
    CHICK_TYPE_CHOICES = [
@@ -142,6 +144,30 @@ class Request(models.Model):
      feeds_quantity = models.PositiveIntegerField(null=True, blank=True)
      chicks_period = models.PositiveIntegerField()
      delivered = models.CharField(max_length=10, choices=DELIVERED_CHOICES, default='No')
+     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_requests')
+     approved_date = models.DateTimeField(null=True, blank=True)
 
      def __str__(self):
-        return f"Request by {self.farmer.fullname} - {self.status}"
+          return f"Request by {self.farmer.fullname} - {self.status}"
+
+
+class Payment(models.Model):
+    PAYMENT_METHOD_CHOICES = [
+        ('Cash', 'Cash'),
+        ('Mobile Money', 'Mobile Money'),
+        ('Bank Transfer', 'Bank Transfer')
+    ]
+    
+    payer_name = models.CharField(max_length=100)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    payment_date = models.DateField()
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES)
+    farmer = models.ForeignKey(Farmer, on_delete=models.SET_NULL, null=True, blank=True)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    date_recorded = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"Payment: {self.payer_name} - ${self.amount}"
+        
+    class Meta:
+        ordering = ['-payment_date']

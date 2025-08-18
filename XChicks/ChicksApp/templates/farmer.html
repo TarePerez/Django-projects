@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Young4Chicks | Register Farmer{% endblock %}
+{% block content %}
+  <div class="text-center mb-4">
+    <h2>Register Young Farmer</h2>
+    <p class="text-muted mb-0">Only youth aged 20–30 years are eligible</p>
+  </div>
+
+  {% if messages %}
+    <div class="mb-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="card p-4 form-section mx-auto">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="fullname" class="form-control" placeholder="e.g. Jane K. Doe" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Gender</label>
+          <select name="gender" class="form-select" required>
+            <option value="" selected disabled>Choose...</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Date of Birth</label>
+          <input type="date" name="dob" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">NIN</label>
+          <input type="text" name="nin" class="form-control" placeholder="National Identification Number" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone Number</label>
+          <input type="text" name="tel_number" class="form-control" placeholder="07XXXXXXXX" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Farmer Type</label>
+          <select name="farmer_type" class="form-select" required>
+            <option value="" selected disabled>Choose...</option>
+            <option value="Starter">Starter (100 chicks)</option>
+            <option value="Returning">Returning (up to 500 chicks)</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <div class="alert alert-info mb-0 small">Starter farmers are restricted to exactly 100 chicks. Returning farmers can request up to 500 chicks.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Recommender Name</label>
+          <input type="text" name="recommender_name" class="form-control" placeholder="Community Leader / MP Assistant" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Recommender NIN</label>
+          <input type="text" name="recommender_nin" class="form-control" placeholder="Recommender's NIN" required>
+        </div>
+      </div>
+
+      <div class="d-grid mt-4">
+        <button type="submit" class="btn btn-primary">Register Farmer</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

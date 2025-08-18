@@ -2,4 +2,10 @@ from django.contrib import admin
 
 # Register your models here.
 from .models import *
+
 admin.site.register(Userprofile)
+admin.site.register(Farmer)
+admin.site.register(Feedstock)
+admin.site.register(Stock)
+admin.site.register(Request)
+admin.site.register(Payment)

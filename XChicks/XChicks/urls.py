@@ -24,12 +24,45 @@ from ChicksApp.views import *
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('signup/', signup, name='signup'),
-    path('', login_view, name='login'),
-    path('menu/', menu, name='menu'),
-    path('home/', home, name='home'),
-    path('manager_bashboard/', manager_bashboard, name='manager_bashboard'),
-    path('request/', request, name='request'),
-    path('payments/', payments, name='payments'),
+    path('login/', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
+    path('', home, name='home'),
+    path('homepage/', homepage, name='homepage'),
+    path('nav/', navigation_dashboard, name='navigation_dashboard'),
+    
+    # Manager URLs
+    path('manager/', manager_dashboard, name='manager_dashboard'),
+    path('manager/stock/', manage_stock, name='manage_stock'),
+    path('manager/stock/add/', add_stock, name='add_stock'),
+    path('manager/stock/<int:price>/edit/', edit_stock, name='edit_stock'),
+    path('manager/stock/<int:price>/delete/', delete_stock, name='delete_stock'),
+    path('manager/requests/', manage_requests, name='manage_requests'),
+    path('manager/approve/<int:request_id>/', approve_request, name='approve_request'),
+    path('manager/reject/<int:request_id>/', reject_request, name='reject_request'),
+
+    
+    # Sales Representative URLs
+    path('sales/', sales_dashboard, name='sales_dashboard'),
+    path('sales/record-request/', record_request, name='record_request'),
+    
+    # Customer URLs
+    path('customer/', customer_dashboard, name='customer_dashboard'),
+    path('register-farmer/', register_farmer, name='register_farmer'),
+    path('request-chicks/', request_chicks, name='request_chicks'),
+    # Customer request management
+    path('customer/requests/<int:request_id>/edit/', edit_request, name='edit_request'),
+    path('customer/requests/<int:request_id>/delete/', delete_request, name='delete_request'),
+    
+    # Payment URLs
+    path('payments/', payment_list, name='payment_list'),
+    path('payments/record/', record_payment, name='record_payment'),
+    path('payments/<int:payment_id>/edit/', edit_payment, name='edit_payment'),
+    path('payments/<int:payment_id>/delete/', delete_payment, name='delete_payment'),
+    
+    # Reports URLs
+    path('reports/', reports_dashboard, name='reports_dashboard'),
+    path('reports/payments/', payment_reports, name='payment_reports'),
+    path('reports/stock/', stock_reports, name='stock_reports'),
 ]
 
 # Note: All URL patterns use a trailing slash for consistency. Ensure future patterns follow this convention.

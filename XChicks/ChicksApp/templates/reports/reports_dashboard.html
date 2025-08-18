@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ChickHub - Reports Dashboard{% endblock %}
+
+{% block page_title %}Reports Dashboard{% endblock %}
+{% block page_subtitle %}Analytics and insights for your poultry business{% endblock %}
+
+{% block content %}
+
+<!-- Quick Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card-custom text-center">
+            <div class="card-body p-4">
+                <i class="fas fa-money-bill-wave fa-3x mb-3" style="color: var(--orange-web);"></i>
+                <h5 style="color: var(--oxford-blue);">Total Payments</h5>
+                <h3 class="text-success">UGX {{ total_payments.total_amount|default:0 }}</h3>
+                <p class="text-muted">{{ total_payments.total_count|default:0 }} transactions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-custom text-center">
+            <div class="card-body p-4">
+                <i class="fas fa-clipboard-list fa-3x mb-3" style="color: var(--orange-web);"></i>
+                <h5 style="color: var(--oxford-blue);">Total Requests</h5>
+                <h3 style="color: var(--oxford-blue);">{{ request_stats.total_requests }}</h3>
+                <p class="text-muted">{{ request_stats.pending_requests }} pending</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-custom text-center">
+            <div class="card-body p-4">
+                <i class="fas fa-boxes fa-3x mb-3" style="color: var(--orange-web);"></i>
+                <h5 style="color: var(--oxford-blue);">Total Stock</h5>
+                <h3 class="text-success">{{ stock_stats.total_quantity|default:0 }}</h3>
+                <p class="text-muted">Chicks available</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-custom text-center">
+            <div class="card-body p-4">
+                <i class="fas fa-users fa-3x mb-3" style="color: var(--orange-web);"></i>
+                <h5 style="color: var(--oxford-blue);">Total Farmers</h5>
+                <h3 style="color: var(--orange-web);">{{ farmer_stats.total_farmers }}</h3>
+                <p class="text-muted">Registered farmers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Detailed Reports Navigation -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h4 style="color: var(--oxford-blue);">Detailed Reports</h4>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card-custom">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-chart-line fa-4x mb-3" style="color: var(--orange-web);"></i>
+                            <h5 style="color: var(--oxford-blue);">Payment Reports</h5>
+                            <p class="text-muted">View payment trends and analytics</p>
+                            <a href="{% url 'payment_reports' %}" class="btn btn-primary-custom">View Report</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card-custom">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-boxes fa-4x mb-3" style="color: var(--orange-web);"></i>
+                            <h5 style="color: var(--oxford-blue);">Stock Reports</h5>
+                            <p class="text-muted">Analyze stock levels and inventory</p>
+                            <a href="{% url 'stock_reports' %}" class="btn btn-primary-custom">View Report</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card-custom">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-users fa-4x mb-3" style="color: var(--orange-web);"></i>
+                            <h5 style="color: var(--oxford-blue);">Farmer Reports</h5>
+                            <p class="text-muted">View farmer demographics and activity</p>
+                            <a href="#" class="btn btn-outline-custom disabled">Coming Soon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Recent Payments</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_payments %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Payer</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Method</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in recent_payments %}
+                                    <tr>
+                                        <td>{{ payment.payer_name }}</td>
+                                        <td>${{ payment.amount }}</td>
+                                        <td>{{ payment.payment_date }}</td>
+                                        <td><span class="badge bg-secondary">{{ payment.payment_method }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No recent payments</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Recent Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_requests %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Farmer</th>
+                                        <th>Type</th>
+                                        <th>Quantity</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for req in recent_requests %}
+                                    <tr>
+                                        <td>{{ req.farmer.fullname|default:"N/A" }}</td>
+                                        <td>{{ req.chick_type }}</td>
+                                        <td>{{ req.quantity }}</td>
+                                        <td>
+                                            {% if req.status == 'Pending' %}
+                                                <span class="badge bg-warning">{{ req.status }}</span>
+                                            {% elif req.status == 'Approved' %}
+                                                <span class="badge bg-success">{{ req.status }}</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">{{ req.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No recent requests</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

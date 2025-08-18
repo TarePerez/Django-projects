@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Young4Chicks - Payment Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Header -->
+    <section class="p-4 bg-success text-center text-white mb-4">
+        <div class="container">
+            <h2>Payment Reports</h2>
+            <p class="lead">Detailed payment analytics and trends</p>
+            <a href="{% url 'reports_dashboard' %}" class="btn btn-light">Back to Reports</a>
+        </div>
+    </section>
+
+    <div class="row">
+        <!-- Payment Methods Breakdown -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Payment Methods Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    {% if payment_methods %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Payment Method</th>
+                                        <th>Total Amount</th>
+                                        <th>Transactions</th>
+                                        <th>Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for method in payment_methods %}
+                                    <tr>
+                                        <td>
+                                            {% if method.payment_method == 'Cash' %}
+                                                <i class="bi bi-cash-stack text-success"></i>
+                                            {% elif method.payment_method == 'Mobile Money' %}
+                                                <i class="bi bi-phone text-primary"></i>
+                                            {% else %}
+                                                <i class="bi bi-bank text-info"></i>
+                                            {% endif %}
+                                            {{ method.payment_method }}
+                                        </td>
+                                        <td class="fw-bold">${{ method.total_amount }}</td>
+                                        <td>{{ method.count }}</td>
+                                        <td>
+                                            {% widthratio method.total_amount total_payments.total_amount 100 %}%
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No payment data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Trends -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Monthly Payment Trends</h5>
+                </div>
+                <div class="card-body">
+                    {% if monthly_payments %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>Total Amount</th>
+                                        <th>Trend</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for monthly in monthly_payments %}
+                                    <tr>
+                                        <td>{{ monthly.month }}</td>
+                                        <td class="fw-bold">${{ monthly.total }}</td>
+                                        <td>
+                                            {% if monthly.total > 0 %}
+                                                <i class="bi bi-graph-up text-success"></i>
+                                            {% else %}
+                                                <i class="bi bi-dash text-muted"></i>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No monthly data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Export Options</h5>
+                </div>
+                <div class="card-body">
+                    <p>Export payment data in various formats:</p>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary disabled">
+                            <i class="bi bi-file-earmark-excel"></i> Export to Excel
+                        </button>
+                        <button type="button" class="btn btn-outline-success disabled">
+                            <i class="bi bi-file-earmark-pdf"></i> Export to PDF
+                        </button>
+                        <button type="button" class="btn btn-outline-info disabled">
+                            <i class="bi bi-file-earmark-text"></i> Export to CSV
+                        </button>
+                    </div>
+                    <p class="text-muted mt-2"><small>Export functionality coming soon</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Stock{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Stock</h3>
+    <a href="{% url 'manage_stock' %}" class="btn btn-outline-secondary btn-sm">Back to Stock</a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card">
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Batch Name</label>
+            <input type="text" class="form-control" name="batch_name" value="{{ form_values.batch_name|default:'' }}" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Quantity</label>
+            <input type="number" min="1" class="form-control" name="quantity" value="{{ form_values.quantity|default:'' }}" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Age (days)</label>
+            <input type="number" min="0" class="form-control" name="chicks_age" value="{{ form_values.chicks_age|default:'0' }}" />
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Chick Type</label>
+            <select name="chick_type" class="form-select" required>
+              <option value="">-- Select --</option>
+              <option value="Broiler" {% if form_values.chick_type == 'Broiler' %}selected{% endif %}>Broiler</option>
+              <option value="Layer" {% if form_values.chick_type == 'Layer' %}selected{% endif %}>Layer</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Chick Breed</label>
+            <select name="chick_breed" class="form-select" required>
+              <option value="">-- Select --</option>
+              <option value="Local" {% if form_values.chick_breed == 'Local' %}selected{% endif %}>Local</option>
+              <option value="Exotic" {% if form_values.chick_breed == 'Exotic' %}selected{% endif %}>Exotic</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Price (Primary Key)</label>
+            <input type="number" min="1" class="form-control" name="price" value="{{ form_values.price|default:'' }}" {% if mode == 'edit' %}disabled{% endif %} required />
+            {% if mode == 'edit' %}<div class="form-text">Primary key cannot be changed.</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button class="btn btn-primary" type="submit">{% if mode == 'edit' %}Update{% else %}Add{% endif %} Stock</button>
+          <a href="{% url 'manage_stock' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

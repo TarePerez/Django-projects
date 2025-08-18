@@ -1,99 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
- <link rel="stylesheet" href="/young-chick/css/custom.css" />
- 
-  <title>Young4Chicks - Requests</title>
-  
-</head>
-
-<body>
-  <div class="content"></div>
-   <div w3-include-html="/young-chick/includes/sidebar.html"></div>
-<div class="container-fluid p-5 bg-primary text-white text-center">
-     <div class="row">
-    <div class="col-2">
+{% extends 'base.html' %}
+{% block title %}Young4Chicks | Request Chicks{% endblock %}
+{% block content %}
+  <div class="text-center mb-4">
+    <h2>Request Chicks</h2>
+    <p class="text-muted mb-0">Price is fixed at UGX 1,650 per chick. Max 2 feed bags payable after 2 months.</p>
   </div>
-  <form action="/action_page.php" class="d-flex align-items-center gap-3">
-  <label for="chicks" class="mb-0">Choose type of chicks:</label>
-  <select name="chicks" id="farmer" class="form-select">
-    <option value="chicks">broilers</option>
-    <option value="chicks">Layer</option>
-  </select>
-  <input type="submit" value="Submit" class="btn btn-primary">
-</form>
 
-<form action="/" class="d-flex align-items-center gap-3">
-  <label for="farmer" class="mb-0">Choose Farmer</label>
-  <select name="cars" id="farmer" class="form-select">
-    <option value="farmer">Farmer John</option>
-    <option value="farmer">Farmer Robert</option>
-    <option value="farmer">Farmer Faith</option>
-  </select>
-  <input type="submit" value="Submit" class="btn btn-primary">
-</form>
-
-
-
-
-  <div class="col-10">
-        <section class="bg-dark text-light p-2 text-center">
-          <div class="container">
-<h2 class="text-center mb-4">Pending requests</h2>
-          </div>
-    </section>
-
-    
-
-<table class="table table-striped table-hover">
-  <thead>
-    <tr>
-      <th scope="col">Data Submitted</th>
-      <th scope="col">Total Chicks</th>
-      <th scope="col">Farmer</th>
-      <th scope="col">Sale Agent</th>
-      <th scope="col">Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>2025-05-31</td>
-      <td>20</td>
-      <td>Farmer John</td>
-      <td>Agent Smith</td>
-      <td><i class="fa-solid fa-pen-to-square"></i>
-        <i class="fa-solid fa-eye"></i></td>
-      </tr>
-      <tr>
-        <td>2025-05-31</td>
-      <td>50</td>
-      <td>Farmer Robert</td>
-      <td>Smith Muzunyi</td>
-      <td><i class="fa-solid fa-pen-to-square"></i>
-        <i class="fa-solid fa-eye"></i></td>
-     </tr>
-     <tr>
-        <td>2025-05-31</td>
-      <td>70</td>
-      <td>Farmer Faith</td>
-      <td>Agent Muzunyi</td>
-      <td><i class="fa-solid fa-pen-to-square"></i>
-        <i class="fa-solid fa-eye"></i></td>
-       </tr>
-    
-  </tbody>
-</table>
+  {% if messages %}
+    <div class="mb-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+      {% endfor %}
     </div>
+  {% endif %}
+
+  <div class="card p-4 form-section mx-auto">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Chick Type</label>
+          <select name="chick_type" class="form-select" required>
+            <option value="" selected disabled>Choose...</option>
+            <option value="Broiler">Broiler</option>
+            <option value="Layer">Layer</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Chick Breed</label>
+          <select name="chick_breed" class="form-select" required>
+            <option value="" selected disabled>Choose...</option>
+            <option value="Local">Local</option>
+            <option value="Exotic">Exotic</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Farmer Type</label>
+          <select name="farmer_type" class="form-select" required>
+            <option value="" selected disabled>Choose...</option>
+            <option value="Starter">Starter Farmer</option>
+            <option value="Returning">Returning Farmer</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Quantity</label>
+          <input type="number" name="quantity" class="form-control" min="1" placeholder="Starter: 100; Returning: up to 500" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Chicks Age (days)</label>
+          <input type="number" name="chicks_period" class="form-control" min="0" value="0" placeholder="Age in days (0 if day-old)" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Feeds Needed?</label>
+          <select name="feeds_needed" class="form-select" required>
+            <option value="No" selected>No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Feeds Quantity (bags)</label>
+          <input type="number" name="feeds_quantity" class="form-control" min="0" max="2" value="0" placeholder="0-2 (0 if none)">
+          <div class="form-text">Max 2 bags. Payable after 2 months.</div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{% url 'customer_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+      </div>
+    </form>
   </div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/young-chick/js/include.js"></script>
-<script>
-  includeHTML();
-</script>
-</body>
-</html>
+{% endblock %}
